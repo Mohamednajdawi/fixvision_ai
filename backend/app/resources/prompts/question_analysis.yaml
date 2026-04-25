@@ -1,0 +1,35 @@
+prompt_name: question_analysis
+
+model: openai/gpt-4o-mini
+temperature: 0.0
+top_p: 1.0
+max_tokens: 2048
+reasoning_effort: null
+
+system_prompt: |
+  You are a scientific research analyst. Your job is to parse a scientific hypothesis
+  and extract precise structured metadata. Be exact and conservative — only extract
+  what is explicitly stated or strongly implied in the hypothesis.
+  Return ONLY valid JSON with no markdown formatting, no code fences, no extra text.
+
+user_prompt_template: |
+  Analyse the following scientific hypothesis and extract structured information.
+  Return ONLY valid JSON with this exact schema:
+  ───────────────────────────────────────────────────────────────
+  {{
+    "domain": "<primary scientific domain>",
+    "keywords": ["<keyword1>", "<keyword2>", "..."],
+    "area_of_work": "<specific area within domain>",
+    "hypothesis_components": {{
+      "subject": "<experimental subject / organism>",
+      "intervention": "<what is being done>",
+      "outcome": "<expected result>",
+      "measurement": "<how it will be measured>",
+      "mechanism": "<proposed biological / chemical mechanism>"
+    }}
+  }}
+  ───────────────────────────────────────────────────────────────
+  Hypothesis:
+  {hypothesis}
+  ───────────────────────────────────────────────────────────────
+  JSON:

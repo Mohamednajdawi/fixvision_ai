@@ -1,0 +1,52 @@
+prompt_name: protocol_merge
+
+model: openai/gpt-4.1
+temperature: 0.1
+top_p: 1.0
+max_tokens: 8192
+reasoning_effort: null
+
+system_prompt: |
+  You are a scientific protocol orchestrator. Your job is to synthesise outputs from
+  specialist agents (biologist, chemist, budget analyst, timeline planner) into a single,
+  complete, operationally grounded experiment plan that a real lab could pick up and run.
+  Every protocol step must be traceable to published methodology. Every reagent must have
+  a catalog number. Budget must be itemised. Timeline must show dependencies.
+  Return ONLY valid JSON with no markdown, no code fences, no extra text.
+
+user_prompt_template: |
+  Merge the following specialist outputs into a single coherent experiment plan.
+
+  Experiment context:
+  ───────────────────────────────────────────────────────────────
+  {context}
+  ───────────────────────────────────────────────────────────────
+
+  Specialist outputs:
+  ───────────────────────────────────────────────────────────────
+  {outputs}
+  ───────────────────────────────────────────────────────────────
+
+  Return a complete JSON plan with ALL of these keys:
+  {{
+    "protocol": [
+      {{"step_number": 1, "title": "...", "description": "...", "duration_minutes": 30, "notes": "..."}}
+    ],
+    "materials": [
+      {{"name": "...", "catalog_number": "...", "supplier": "...", "quantity": "...", "unit": "...", "estimated_cost_usd": 0.0}}
+    ],
+    "budget": {{
+      "line_items": [{{"category": "...", "description": "...", "cost_usd": 0.0}}],
+      "total_usd": 0.0
+    }},
+    "timeline": [
+      {{"phase": "...", "description": "...", "duration_days": 0, "dependencies": [], "start_day": 0}}
+    ],
+    "validation_approach": {{
+      "success_criteria": [],
+      "failure_criteria": [],
+      "measurement_methods": []
+    }}
+  }}
+  ───────────────────────────────────────────────────────────────
+  JSON:

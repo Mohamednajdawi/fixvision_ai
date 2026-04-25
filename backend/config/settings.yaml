@@ -1,0 +1,29 @@
+app:
+  title: "FixVision AI"
+  version: "1.0.0"
+  api_v1_prefix: "/v1"
+
+llm:
+  model: "gpt-4.1"        # LiteLLM model identifier — change to any supported model string
+  temperature: 0.2
+  max_tokens: 8192
+  embedding_model: "text-embedding-3-small"
+
+search:
+  semantic_scholar_limit: 10
+  arxiv_limit: 10
+  relevance_threshold: 0.75
+  cache_ttl_seconds: 3600
+
+celery:
+  task_soft_time_limit: 300
+  task_time_limit: 360
+
+feedback:
+  top_k_corrections: 5
+  similarity_threshold: 0.80
+
+vector_store:
+  provider: "mongodb_atlas"   # or "qdrant"
+  index_name: "feedback_index"
+  dimensions: 1536

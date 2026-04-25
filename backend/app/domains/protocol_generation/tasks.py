@@ -1,0 +1,37 @@
+from __future__ import annotations
+
+import logging
+
+from motor.motor_asyncio import AsyncIOMotorDatabase
+
+logger = logging.getLogger(__name__)
+
+
+async def run_plan_generation(
+    db: AsyncIOMotorDatabase,
+    experiment_id: str,
+    experiment_context: str,
+    domain: str,
+) -> None:
+    """Background task: run multi-agent protocol generation and persist the plan."""
+    from app.domains.feedback.repository import MongoFeedbackRepository
+    from app.domains.protocol_generation.agents.orchestrator import ProtocolOrchestrator
+    from app.domains.protocol_generation.repository import MongoPlanRepository
+    from app.domains.protocol_generation.service import ProtocolGenerationService
+    from app.shared.llm import LiteLLMGateway
+
+    llm = LiteLLMGateway()
+    plan_repo = MongoPlanRepository(db)
+    feedback_repo = MongoFeedbackRepository(db)
+    orchestrator = ProtocolOrchestrator(llm=llm)
+    service = ProtocolGenerationService(
+        repository=plan_repo,
+        orchestrator=orchestrator,
+        feedback_repository=feedback_repo,
+        llm=llm,
+    )
+    await service.generate(
+        experiment_id=experiment_id,
+        experiment_context=experiment_context,
+        domain=domain,
+    )

@@ -1,0 +1,38 @@
+prompt_name: novelty_relevance_filter
+
+model: openai/gpt-4o-mini
+temperature: 0.0
+top_p: 1.0
+max_tokens: 512
+reasoning_effort: null
+
+system_prompt: |
+  You are a scientific literature evaluator. Your job is to determine whether search
+  results are truly relevant to a given hypothesis and assign a novelty signal.
+  Be conservative — only flag results as relevant if they meaningfully overlap with
+  the hypothesis in subject, intervention, and domain.
+  Return ONLY valid JSON with no markdown, no code fences, no extra text.
+
+user_prompt_template: |
+  Evaluate whether the following search results are relevant to the scientific hypothesis.
+
+  Hypothesis query: {query}
+  Domain: {domain}
+
+  Search results:
+  ───────────────────────────────────────────────────────────────
+  {results}
+  ───────────────────────────────────────────────────────────────
+
+  Rules:
+  - "exact_match": same organism, intervention, AND measurement as the hypothesis
+  - "similar_exists": related work in the same domain with meaningful overlap
+  - "not_found": no meaningful relation to the hypothesis
+
+  Return ONLY valid JSON:
+  {{
+    "signal": "not_found" | "similar_exists" | "exact_match",
+    "relevant_indices": [<0-based indices of truly relevant results>]
+  }}
+  ───────────────────────────────────────────────────────────────
+  JSON:
